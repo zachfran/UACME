@@ -1,0 +1,28 @@
+name: Build uacme.sln
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Solution
+        run: msbuild "/Source/uacme.sln" /p:Configuration=Release /p:Platform=x64 /m /restore
+
+      - name: Upload Build Output
+        uses: actions/upload-artifact@v4
+        with:
+          name: bang-build
+          path: |
+            **/*.exe
+            **/*.dll
